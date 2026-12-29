@@ -45,7 +45,7 @@ jobs:
 
     # Upload artifact linked to the workflow run - only if the run is for a pull request, or for selected branches
     - name: Upload artifact
-      if: contains(fromJson('["master", "main", "dev"]'), github.ref_name) || github.event_name == 'pull_request'
+      if: contains(fromJson('["master", "main", "dev", "quest"]'), github.ref_name) || github.event_name == 'pull_request'
       uses: actions/upload-artifact@v7
       env:
          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
