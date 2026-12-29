@@ -2013,46 +2013,23 @@ bool CObjBase::r_LoadVal( CScript & s )
             //  (in that case, the build/revision/commit number would be unreliable to decide whether to
             //  interpret the value as ms or seconds).
 
-            int64 iTimeout = s.GetArg64Val();
+            const int64 iTimeout = s.GetArg64Val();
 
-            if (g_Serv.IsLoadingGeneric())
+            // Loading a worldsave: set the timer without checking if the object can tick (as for TIMERMS). TIMER is one of the first lines
+            //  of the object, which isn't placed in the world yet: that check would fail, and the timer would be lost.
+            if (g_Serv.GetServerMode() == ServMode::StartupLoadingSaves)
             {
-                if (_IsDeleted())
-                    break;
-
-                if (!_CanTick(true))
-                {
-                    if (_IsTimeoutTickingActive())
-                        CWorldTickingList::DelObjSingle(this);
-                    _ClearTimeoutRaw();
-                    break;
-                }
-                else
-                {
-                    // Raw managing needed...
-                    //  _CanTick is a CObjBase method, not a CTimedObject one, since it needs to assess CObjBase
-                    //  override flags for timers and sleeping (like CAN_O_NOSLEEP). We shouldn't do that in CTimedObject.
-                    _SetAwakeFlagRaw();
-                }
-
                 const int iPrevBuild = g_World.m_iPrevBuild;
-                if (iPrevBuild < 2866) // commit #e08723c54b0a4a3b1601eba6f34a6118891f1313
+                if (iPrevBuild >= 2866 && iPrevBuild < 4148) // from commit #e08723c54b0a4a3b1601eba6f34a6118891f1313 to #ef984749
                 {
-                    // Loading an old worldsave.
-
-                    // If TIMER = 0 was saved, it means that at the moment of the worldsave the timer was elapsed but its object could not tick,
-                    //	since it was waiting a GoAwake() call. Call _SetTimeout anyways, so that it ticks asap.
-
-                    iTimeout *= MSECS_PER_SEC;  // convert to milliseconds
+                    _SetTimeout(iTimeout);  // already in milliseconds.
+                    fResendTooltip = true;
+                    break;
                 }
             }
-            //else
-            //{
-                // TODO: try to set it only if server is not loading?
-                fResendTooltip = true;  // not really need to even try to resend it on load, but resend otherwise
-            //}
 
-            _SetTimeoutS(iTimeout); // old timer: in seconds.
+            fResendTooltip = true;  // not really need to even try to resend it on load, but resend otherwise
+            _SetTimeoutS(iTimeout); // in seconds.
             break;
         }
         case OC_TIMERD:
