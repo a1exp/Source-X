@@ -66,6 +66,7 @@ public:
 # define SU_UPDATE_HITS      0x01    // update hits to others
 # define SU_UPDATE_MODE      0x02    // update mode to all
 # define SU_UPDATE_TOOLTIP   0x04    // update tooltip to all
+# define SU_UPDATE_WARMODE   0x08    // update war mode to others
     uchar m_fStatusUpdate;  // update flags for next tick
 
 # define SF_DELETING         0x01

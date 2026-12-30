@@ -1054,7 +1054,9 @@ void CClient::Event_CombatMode( bool fWar ) // Only for switching to combat mode
 	}
 
 	addPlayerWarMode();
-    m_pChar->UpdateMode(m_pChar->IsStatFlag(STATF_DEAD), this);
+	// Tell the others on the next tick, not for each request. Otherwise a client which toggles the war mode very quickly
+	//  floods everybody nearby, and they all get disconnected for exceeding MaxSizeClientOut.
+	m_pChar->UpdateWarModeFlag();
 }
 
 bool CClient::Event_Command(lpctstr pszCommand, TALKMODE_TYPE mode)

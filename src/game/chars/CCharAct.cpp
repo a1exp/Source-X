@@ -730,6 +730,12 @@ void CChar::UpdateModeFlag()
 	m_fStatusUpdate |= SU_UPDATE_MODE;
 }
 
+void CChar::UpdateWarModeFlag()
+{
+	ADDTOCALLSTACK("CChar::UpdateWarModeFlag");
+	m_fStatusUpdate |= SU_UPDATE_WARMODE;
+}
+
 void CChar::UpdateManaFlag() const
 {
 	ADDTOCALLSTACK("CChar::UpdateManaFlag");
@@ -5808,6 +5814,13 @@ void CChar::OnTickStatusUpdate()
 	{
         UpdateMode(false, nullptr);
 		m_fStatusUpdate &= ~SU_UPDATE_MODE;
+	}
+
+	if ( m_fStatusUpdate & SU_UPDATE_WARMODE )
+	{
+		// A ghost appears or disappears with its war mode, so others need the full update.
+		UpdateMode(IsStatFlag(STATF_DEAD), GetClientActive());
+		m_fStatusUpdate &= ~SU_UPDATE_WARMODE;
 	}
 
 	CObjBase::OnTickStatusUpdate();
