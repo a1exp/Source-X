@@ -558,6 +558,7 @@ public:
 	void UpdateStatVal( STAT_TYPE type, int iChange = 0, ushort uiLimit = 0 );
 	void UpdateHitsFlag();
 	void UpdateModeFlag();
+	void UpdateWarModeFlag();
 	void UpdateManaFlag() const;
 	void UpdateStamFlag() const;
 	ANIM_TYPE GenerateAnimate(ANIM_TYPE action, bool fTranslate = true, bool fBackward = false, byte iFrameDelay = 0, byte iAnimLen = 7);
